@@ -10,7 +10,7 @@ The deployment creates a `Standard_D4as_v4` VM in Austria East, a 64 GiB Standar
 
 When checked, the public Linux VM rate for `Standard_D4as_v4` in Austria East was $0.208 per running hour, about $151.84 for 730 hours. That estimate excludes the disk, public IP, and network transfer. Azure for Students has a limited credit balance, so check the Azure portal's Cost Management page for current usage and rates.
 
-`make azure-stop` deallocates the VM. It stops VM compute charges, but the managed disk and static public IP remain and may still cost money. To stop all Azure charges for this lab, delete its resource group with `make azure-destroy`. That permanently deletes the VM and Cassandra data.
+`make azure-stop` deallocates the VM. It stops VM compute charges, but the managed disk and static public IP remain and may still cost money. To remove the lab's remaining billable resources, delete its resource group with `make azure-destroy`. That permanently deletes the VM and Cassandra data. Azure may still post charges that accrued before deletion.
 
 The scripts also accept `Standard_B2as_v2` (2 vCPUs, 8 GiB RAM), which had a public rate of $0.0864 per running hour when checked. Its lower memory headroom has not been tested with this full stack. Choose the size before creating the VM; the create script does not resize an existing VM.
 
@@ -173,4 +173,4 @@ az group wait --deleted --name rg-cassandra-k3s-lab
 az group exists --name rg-cassandra-k3s-lab
 ```
 
-The last command should print `false`. Resource group deletion is permanent and removes the VM, public IP, disk, and Cassandra data. Do not run it if you need to preserve the lab for later.
+The last command should print `false`. Resource group deletion is permanent and removes the VM, public IP, disk, and Cassandra data. It prevents future charges for those resources, but Azure may still bill usage that accrued before deletion. Do not run it if you need to preserve the lab for later.
