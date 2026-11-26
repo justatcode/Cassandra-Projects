@@ -52,6 +52,24 @@ Open `http://127.0.0.1:3000` and sign in as `admin`. The password target prints 
 
 Open the **Cassandra Lab** dashboard from Dashboards. It shows Cassandra scrape health, table data on disk, client request rate, and pending work. The request-rate panel is most useful while a workload is active; an idle lab may show only a small baseline.
 
+## Cassandra status API
+
+The local read-only API reports K8ssandra cluster state, datacenter conditions, and Cassandra pod readiness. It offers a REST snapshot endpoint and a Server-Sent Events stream for periodic updates. The active context must be one of the two lab contexts; the API binds to `127.0.0.1`.
+
+```sh
+CASSANDRA_STATUS_INTERVAL=1m make cassandra-status-api
+```
+
+The default interval is one minute. Configure it with `5s`, `10s`, `1m`, `2m`, `5m`, or `10m`. In another terminal, request the latest snapshot or follow periodic events:
+
+```sh
+curl http://127.0.0.1:8081/api/v1/cassandra/status
+curl -N http://127.0.0.1:8081/api/v1/cassandra/events
+curl http://127.0.0.1:8081/api/v1/config
+```
+
+Set `KUBECONFIG` to the lab kubeconfig before starting the API. On Azure, the `make azure-connect` SSH tunnel must be active.
+
 ## Generate workload and observe alerts
 
 Start a bounded, low-rate write workload against the disposable Cassandra cluster:

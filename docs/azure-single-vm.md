@@ -103,6 +103,23 @@ kubectl get k8ssandracluster casslab -n cassandra-lab
 kubectl get prometheusrule cassandra-lab-alerts -n monitoring
 ```
 
+## Stream Cassandra status locally
+
+With the Azure SSH tunnel active and `KUBECONFIG` set as above, start the local read-only status API. This runs on your computer, creates no Azure resources, and can be stopped with Ctrl-C:
+
+```sh
+CASSANDRA_STATUS_INTERVAL=1m make cassandra-status-api
+```
+
+The API binds only to `127.0.0.1:8081`. In another terminal, read the latest snapshot or stream an event at each poll:
+
+```sh
+curl http://127.0.0.1:8081/api/v1/cassandra/status
+curl -N http://127.0.0.1:8081/api/v1/cassandra/events
+```
+
+The default interval is one minute. Choose `5s`, `10s`, `1m`, `2m`, `5m`, or `10m` with `CASSANDRA_STATUS_INTERVAL`. It reports only Cassandra cluster, datacenter, and pod status. Stop the API with Ctrl-C.
+
 ## Generate a bounded workload
 
 This optional job writes to an isolated `cassandra_stress_single_vm` keyspace with replication factor 1. It generates writes for two minutes at no more than five per second, with a five-minute deadline as a fallback. It does not run a fault experiment. The generated test data remains after the job ends.

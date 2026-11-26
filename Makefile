@@ -1,4 +1,4 @@
-.PHONY: help check-tools cluster-up bootstrap install-chaos verify load-test stop-load-test grafana-password run-pod-failure stop-pod-failure cluster-down azure-create azure-start azure-install-k3s azure-connect azure-bootstrap-single-vm azure-run-load-test-single-vm azure-stop-load-test-single-vm azure-install-chaos-single-vm azure-run-pod-failure-single-vm azure-stop-pod-failure-single-vm azure-stop azure-destroy
+.PHONY: help check-tools cluster-up bootstrap install-chaos verify load-test stop-load-test grafana-password run-pod-failure stop-pod-failure cluster-down cassandra-status-api azure-create azure-start azure-install-k3s azure-connect azure-bootstrap-single-vm azure-run-load-test-single-vm azure-stop-load-test-single-vm azure-install-chaos-single-vm azure-run-pod-failure-single-vm azure-stop-pod-failure-single-vm azure-stop azure-destroy
 
 help:
 	@printf '%s\n' \
@@ -9,6 +9,7 @@ help:
 	  'make verify           Show local lab health' \
 	  'make load-test        Start a bounded low-rate Cassandra workload' \
 	  'make stop-load-test   Stop the local Cassandra workload' \
+	  'make cassandra-status-api Run the local Cassandra status API' \
 	  'make grafana-password Print the generated local Grafana password' \
 	  'make run-pod-failure  Start the 60-second fault (requires CONFIRM_CHAOS=pod-failure)' \
 	  'make stop-pod-failure Stop the fault experiment' \
@@ -46,6 +47,9 @@ load-test:
 
 stop-load-test:
 	@./scripts/stop-load-test.sh
+
+cassandra-status-api:
+	@python3 ./scripts/cassandra_status_api.py
 
 grafana-password:
 	@./scripts/grafana-password.sh
