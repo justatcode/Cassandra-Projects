@@ -1,0 +1,7 @@
+controllerManager:
+  enableFilterNamespace: true
+  replicaCount: 1
+
+chaosDaemon:
+  runtime: containerd
+  socketPath: /run/k3s/containerd/containerd.sock
