@@ -105,53 +105,9 @@ CONFIRM_DELETE=cassandra-lab make cluster-down
 
 ## Azure single-VM K3s lab
 
-The Azure option uses a dedicated resource group in Austria East, a `Standard_D4as_v4` VM (4 vCPUs, 16 GiB RAM), an Ubuntu 24.04 OS disk, a static public IP, and an NSG rule that allows SSH only from the supplied source CIDR. It runs a single K3s server and one Cassandra pod. The public network does not expose the Kubernetes API, Grafana, Prometheus, or Chaos Mesh.
+The Azure version runs one K3s server and one Cassandra pod in a dedicated resource group. It keeps the Kubernetes API and dashboards off the public network. This is not multi-node AKS and does not cover node failover or Cassandra recovery across hosts.
 
-This is a lower-cost practice environment, not multi-node AKS. It cannot teach node failover or Cassandra replica recovery across hosts. A single Cassandra pod outage takes the database offline. Chaos Mesh remains opt-in, namespace-filtered, and does not start experiments during installation.
-
-Microsoft's public Linux VM rate for `Standard_D4as_v4` in Austria East was $0.208/hour when checked. That is about $151.84 for 730 running hours, before the OS disk, public IP, and network transfer. Azure for Students gives $100 in credit for a year, not per month. Use `make azure-stop` after each session. A deallocated VM stops compute charges, but its disk and public IP can still cost money.
-
-Azure CLI must be signed in to the `Azure for Students` subscription. The create script requires a source CIDR and an explicit resource-group confirmation. It uses the existing `~/.ssh/id_ed25519.pub` key by default; the private key and Kubernetes admin credentials stay outside this repository.
-
-```sh
-export AZURE_SSH_SOURCE_CIDR="YOUR_PUBLIC_IPV4/32"
-CONFIRM_AZURE_CREATE=rg-cassandra-k3s-lab make azure-create
-make azure-start
-make azure-install-k3s
-make azure-connect
-HELM_BIN="$(brew --prefix helm@3)/bin/helm" make azure-bootstrap-single-vm
-```
-
-The install command pins K3s to `v1.34.13+k3s1`. The connect command creates a local-only SSH tunnel and writes the admin kubeconfig to `~/.kube/cassandra-azure-k3s.yaml` with mode `0600`. Set `KUBECONFIG` to that file when you use `kubectl`. The existing local Kind scripts reject this Azure context.
-
-To install Chaos Mesh without starting an experiment:
-
-```sh
-HELM_BIN="$(brew --prefix helm@3)/bin/helm" make azure-install-chaos-single-vm
-```
-
-The cloud scripts use Helm 3. Install it with `brew install helm@3` on macOS and set `HELM_BIN` as shown above. This does not replace a separately installed Helm 4 command.
-
-The failure drill requires a separate confirmation and only targets one Cassandra pod for 60 seconds:
-
-```sh
-CONFIRM_CHAOS=single-vm-pod-failure make azure-run-pod-failure-single-vm
-make azure-stop-pod-failure-single-vm
-```
-
-When finished, stop compute but retain the VM and data:
-
-```sh
-make azure-stop
-```
-
-Deleting the dedicated resource group permanently removes the VM, public IP, and Cassandra data. The target requires a second exact confirmation:
-
-```sh
-CONFIRM_AZURE_DELETE=rg-cassandra-k3s-lab make azure-destroy
-```
-
-For a lower-cost smoke test, `Standard_B2as_v2` (2 vCPUs, 8 GiB RAM) is also allowed in Austria East at a public Linux rate of $0.0864/hour. Its memory headroom is limited for Cassandra plus the monitoring stack. Select it only with `AZURE_VM_SIZE=Standard_B2as_v2` before `make azure-create`.
+See [the Azure single-VM guide](docs/azure-single-vm.md) for prerequisites and the full create, connect, bootstrap, operate, stop, and delete workflow. `make azure-stop` deallocates the VM but leaves the OS disk and static public IP, which can still incur charges. `make azure-destroy` removes the dedicated resource group and its data.
 
 ## GKE path
 
