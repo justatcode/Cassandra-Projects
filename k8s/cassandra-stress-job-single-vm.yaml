@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cassandra-stress-single-vm
+  namespace: cassandra-lab
+  labels:
+    app.kubernetes.io/name: cassandra-stress-single-vm
+    app.kubernetes.io/part-of: cassandra-oncall-lab
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cassandra-stress-single-vm
+        app.kubernetes.io/part-of: cassandra-oncall-lab
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: cassandra-stress
+          image: cassandra:5.0.9
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - >-
+              exec /opt/cassandra/tools/bin/cassandra-stress write duration=2m
+              cl=QUORUM
+              -schema keyspace=cassandra_stress_single_vm
+              replication(strategy=NetworkTopologyStrategy,dc1=1)
+              -rate threads=1 throttle=5/s
+              -mode native cql3
+              -node casslab-dc1-service
+              -username "$CASSANDRA_USERNAME"
+              -password "$CASSANDRA_PASSWORD"
+          env:
+            - name: CASSANDRA_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: casslab-superuser
+                  key: username
+            - name: CASSANDRA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: casslab-superuser
+                  key: password
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

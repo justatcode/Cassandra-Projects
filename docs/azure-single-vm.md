@@ -103,6 +103,25 @@ kubectl get k8ssandracluster casslab -n cassandra-lab
 kubectl get prometheusrule cassandra-lab-alerts -n monitoring
 ```
 
+## Generate a bounded workload
+
+This optional job writes to an isolated `cassandra_stress_single_vm` keyspace with replication factor 1. It generates writes for two minutes at no more than five per second, with a five-minute deadline as a fallback. It does not run a fault experiment. The generated test data remains after the job ends.
+
+Start it only while you are watching the dashboard:
+
+```sh
+CONFIRM_AZURE_LOAD_TEST=single-vm make azure-run-load-test-single-vm
+kubectl -n cassandra-lab logs -f job/cassandra-stress-single-vm
+```
+
+The job stops after two minutes. To stop it early, or remove the completed Job so you can run it again:
+
+```sh
+make azure-stop-load-test-single-vm
+```
+
+Deleting the Job does not delete its Cassandra keyspace or rows. The load target refuses to start while a Cassandra pod is unready, if the Azure K3s context is not active, or if a previous Job still exists.
+
 ## Open Grafana
 
 Port-forward the Grafana service. This binds it to your local machine:

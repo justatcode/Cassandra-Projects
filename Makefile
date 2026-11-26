@@ -1,4 +1,4 @@
-.PHONY: help check-tools cluster-up bootstrap install-chaos verify load-test stop-load-test grafana-password run-pod-failure stop-pod-failure cluster-down azure-create azure-start azure-install-k3s azure-connect azure-bootstrap-single-vm azure-install-chaos-single-vm azure-run-pod-failure-single-vm azure-stop-pod-failure-single-vm azure-stop azure-destroy
+.PHONY: help check-tools cluster-up bootstrap install-chaos verify load-test stop-load-test grafana-password run-pod-failure stop-pod-failure cluster-down azure-create azure-start azure-install-k3s azure-connect azure-bootstrap-single-vm azure-run-load-test-single-vm azure-stop-load-test-single-vm azure-install-chaos-single-vm azure-run-pod-failure-single-vm azure-stop-pod-failure-single-vm azure-stop azure-destroy
 
 help:
 	@printf '%s\n' \
@@ -18,6 +18,8 @@ help:
 	  'make azure-install-k3s Install pinned K3s on the Azure VM' \
 	  'make azure-connect   Create a local SSH tunnel to the Azure K3s API' \
 	  'make azure-bootstrap-single-vm Install the one-Cassandra-node Azure lab' \
+	  'make azure-run-load-test-single-vm Run a bounded single-node Cassandra workload' \
+	  'make azure-stop-load-test-single-vm Stop the Azure Cassandra workload' \
 	  'make azure-install-chaos-single-vm Install scoped Chaos Mesh (no experiment starts)' \
 	  'make azure-run-pod-failure-single-vm Start a 60-second one-pod fault with explicit confirmation' \
 	  'make azure-stop-pod-failure-single-vm Stop the single-VM fault experiment' \
@@ -71,6 +73,12 @@ azure-connect:
 
 azure-bootstrap-single-vm:
 	@./scripts/bootstrap-single-vm.sh
+
+azure-run-load-test-single-vm:
+	@./scripts/run-single-vm-load-test.sh
+
+azure-stop-load-test-single-vm:
+	@./scripts/stop-single-vm-load-test.sh
 
 azure-install-chaos-single-vm:
 	@./scripts/install-chaos-single-vm.sh
