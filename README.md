@@ -8,7 +8,7 @@ The lab is deliberately separated from cloud deployment. It does not create GCP 
 
 - Cassandra 5.0.9 managed by K8ssandra Operator 1.34.0.
 - Local persistent volumes using Rancher Local Path Provisioner.
-- Prometheus, Grafana, and Alertmanager with Cassandra pod readiness and restart alerts.
+- Prometheus, Grafana, and Alertmanager with Cassandra metrics, a Cassandra dashboard, and pod readiness and restart alerts.
 - Optional Chaos Mesh 2.8.8 with namespace filtering enabled.
 - A short, explicit, 60-second Cassandra pod-failure exercise and an incident runbook.
 - Scripts that refuse to act unless the active Kubernetes context is the local `kind-cassandra-lab` cluster.
@@ -49,6 +49,8 @@ kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 ```
 
 Open `http://127.0.0.1:3000` and sign in as `admin`. The password target prints the generated password to the terminal.
+
+Open the **Cassandra Lab** dashboard from Dashboards. It shows Cassandra scrape health, table data on disk, client request rate, and pending work. The request-rate panel is most useful while a workload is active; an idle lab may show only a small baseline.
 
 ## Generate workload and observe alerts
 

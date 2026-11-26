@@ -58,7 +58,11 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
 
 kubectl wait --for=condition=Established --timeout=180s \
   crd/prometheusrules.monitoring.coreos.com
+kubectl wait --for=condition=Established --timeout=180s \
+  crd/servicemonitors.monitoring.coreos.com
 kubectl apply -f "$ROOT_DIR/monitoring/cassandra-alerts.yaml"
+kubectl apply -f "$ROOT_DIR/monitoring/cassandra-servicemonitor.yaml"
+kubectl apply -f "$ROOT_DIR/monitoring/cassandra-dashboard.yaml"
 
 printf '\nBootstrap completed. Check progress with: make verify\n'
 printf 'Chaos Mesh is not installed. Install it separately with: make install-chaos\n'

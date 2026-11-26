@@ -93,6 +93,8 @@ Install Helm 3 charts, the single Cassandra pod, Prometheus, Grafana, and Alertm
 HELM_BIN="$(brew --prefix helm@3)/bin/helm" make azure-bootstrap-single-vm
 ```
 
+The bootstrap also installs the Cassandra metrics scrape configuration and the **Cassandra Lab** Grafana dashboard. In Grafana, open **Dashboards** and select **Cassandra Lab**. The request-rate panel is most useful while a workload is active; an idle lab may show only a small baseline.
+
 The bootstrap creates a random Grafana password in a Kubernetes Secret. It does not put the password in the repository. Check that the services are ready:
 
 ```sh

@@ -60,7 +60,11 @@ fi
 
 kubectl wait --for=condition=Established --timeout=180s \
   crd/prometheusrules.monitoring.coreos.com
+kubectl wait --for=condition=Established --timeout=180s \
+  crd/servicemonitors.monitoring.coreos.com
 kubectl apply -f "$ROOT_DIR/monitoring/cassandra-alerts.yaml"
+kubectl apply -f "$ROOT_DIR/monitoring/cassandra-servicemonitor.yaml"
+kubectl apply -f "$ROOT_DIR/monitoring/cassandra-dashboard.yaml"
 kubectl -n "$CASSANDRA_NAMESPACE" wait \
   --for=condition=Ready pod \
   -l cassandra.datastax.com/datacenter=dc1 \

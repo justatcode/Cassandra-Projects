@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cassandra-lab-cassandra-metrics
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: cassandra-oncall-lab
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - cassandra-lab
+  # The operator-generated monitor selects a prom-metrics label that is not
+  # present on this cluster's Services. These K8ssandra labels select only the
+  # all-pods Service, avoiding duplicate scrapes through the regular Service.
+  selector:
+    matchLabels:
+      app.kubernetes.io/managed-by: cass-operator
+      cassandra.datastax.com/cluster: casslab
+      cassandra.datastax.com/datacenter: dc1
+      k8ssandra.io/cluster-name: casslab
+      k8ssandra.io/cluster-namespace: cassandra-lab
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 15s
