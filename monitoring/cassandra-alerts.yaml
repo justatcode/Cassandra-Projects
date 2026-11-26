@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cassandra-lab-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+    app.kubernetes.io/part-of: cassandra-oncall-lab
+spec:
+  groups:
+    - name: cassandra-lab.pods
+      interval: 30s
+      rules:
+        - alert: CassandraNodeNotReady
+          expr: >-
+            kube_pod_status_ready{
+              namespace="cassandra-lab",
+              pod=~"casslab-dc1-default-sts-[0-2]",
+              condition="true"
+            } == 0
+          for: 30s
+          labels:
+            severity: warning
+          annotations:
+            summary: "A Cassandra pod is not ready"
+            description: >-
+              Pod {{ $labels.pod }} in namespace {{ $labels.namespace }}
+              has not been ready for at least 30 seconds.
+            runbook_url: "https://github.com/justatcode/Cassandra-Projects/blob/main/scenarios/pod-unavailable.md"
+        - alert: CassandraContainerRestarted
+          expr: >-
+            increase(kube_pod_container_status_restarts_total{
+              namespace="cassandra-lab",
+              pod=~"casslab-dc1-default-sts-[0-2]",
+              container="cassandra"
+            }[5m]) > 0
+          for: 0s
+          labels:
+            severity: warning
+          annotations:
+            summary: "A Cassandra container restarted"
+            description: >-
+              Cassandra container {{ $labels.container }} in pod {{ $labels.pod }}
+              restarted within the last five minutes.
+            runbook_url: "https://github.com/justatcode/Cassandra-Projects/blob/main/scenarios/pod-unavailable.md"
