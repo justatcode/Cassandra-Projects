@@ -16,6 +16,10 @@ The lab is deliberately separated from cloud deployment. It does not create GCP 
 
 There is no single turnkey project that covers both Cassandra operations and on-call training. This repository assembles maintained components and adds a small local scenario layer.
 
+## Lightweight setup
+
+For a single Cassandra node and a small REST API without Kubernetes or monitoring, see [the Cassandra lite setup](lite/README.md). It runs with Docker Compose and publishes status and notification endpoints on localhost.
+
 ## Requirements
 
 - macOS with Docker Desktop or OrbStack running and `docker info` succeeding.
