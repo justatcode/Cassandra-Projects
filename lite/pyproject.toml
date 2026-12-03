@@ -1,0 +1,33 @@
+[project]
+name = "cassandra-lite"
+version = "0.1.0"
+description = "Lightweight Cassandra status and notification API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "cassandra-driver==3.29.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ANN", "E4", "E7", "E9", "F", "I", "ISC"]
+
+[tool.ruff.lint.flake8-implicit-str-concat]
+allow-multiline = false
+
+[tool.mypy]
+strict = true
+mypy_path = "typings"
+explicit_package_bases = true
+
+[dependency-groups]
+dev = [
+    "basedpyright==1.40.2",
+    "mypy==1.20.2",
+    "ruff==0.15.1",
+]

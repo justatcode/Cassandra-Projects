@@ -85,3 +85,21 @@ Run the API tests without Docker:
 ```sh
 python3 -m unittest discover -s tests
 ```
+
+## Python development with uv
+
+Install uv and run these commands from `lite/`:
+
+```sh
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run basedpyright -p pyrightconfig.json
+uv run mypy api/app.py tests/test_api.py
+uv run python -m unittest discover -s tests -v
+```
+
+Add runtime dependencies with `uv add package-name` and development tools with
+`uv add --dev package-name`. These commands update `pyproject.toml` and
+`uv.lock`. Keep both files in version control. The API image installs its
+runtime dependencies from the same lock file.

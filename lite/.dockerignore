@@ -1,0 +1,11 @@
+.env
+.env.*
+.venv/
+.git/
+.mypy_cache/
+.ruff_cache/
+.basedpyright/
+__pycache__/
+*.py[cod]
+tests/
+typings/

@@ -1,0 +1,9 @@
+{
+  "include": ["api", "tests"],
+  "pythonVersion": "3.12",
+  "stubPath": "typings",
+  "venv": ".venv",
+  "venvPath": ".",
+  "reportImplicitStringConcatenation": "error",
+  "typeCheckingMode": "strict"
+}

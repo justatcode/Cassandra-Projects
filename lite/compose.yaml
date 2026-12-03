@@ -20,7 +20,9 @@ services:
     restart: unless-stopped
 
   api:
-    build: ./api
+    build:
+      context: .
+      dockerfile: api/Dockerfile
     environment:
       CASSANDRA_HOST: cassandra
       CASSANDRA_PORT: "9042"
