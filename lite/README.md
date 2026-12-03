@@ -15,6 +15,17 @@ listens at `http://127.0.0.1:8080`. Docker keeps the database files in a named
 volume and limits Cassandra to 1.5 GiB of memory. The API uses 128 MiB. The
 Cassandra CQL port is not exposed on the host.
 
+The API adds a `status-update` notification automatically at the configured
+interval. It reports the saved status, or that Cassandra lite is running if no
+status has been set. The default interval is one minute. Notifications expire
+after 24 hours.
+
+To change the interval, copy `.env.example` to `.env` and set
+`NOTIFICATION_INTERVAL` to `5s`, `10s`, `1m`, `2m`, `5m`, `10m`, or `15m`. The
+Compose file reads `.env` when you start the services. The default remains
+`1m` when the setting is absent. The first notification is written after one
+full interval. Run `docker compose up --build -d` again after changing `.env`.
+
 ## API
 
 Set the current status:
@@ -47,6 +58,9 @@ curl http://127.0.0.1:8080/api/v1/notifications
 
 The API returns up to 50 notifications, newest first. It accepts status values
 up to 64 characters and messages up to 1,000 characters.
+
+Poll the notifications endpoint to consume both manually created notifications
+and periodic status updates.
 
 ## Stop
 

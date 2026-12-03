@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
@@ -16,6 +17,29 @@ from urllib.parse import urlsplit
 KEYSPACE = "lite_app"
 MAX_BODY_SIZE = 16_384
 NOTIFICATION_LIMIT = 50
+NOTIFICATION_TTL_SECONDS = 86_400
+DEFAULT_NOTIFICATION_INTERVAL = "1m"
+NOTIFICATION_INTERVALS = {
+    "5s": 5,
+    "10s": 10,
+    "1m": 60,
+    "2m": 120,
+    "5m": 300,
+    "10m": 600,
+    "15m": 900,
+}
+
+
+def parse_notification_interval(value: str | None) -> tuple[str, int]:
+    interval = (value or DEFAULT_NOTIFICATION_INTERVAL).strip()
+    try:
+        return interval, NOTIFICATION_INTERVALS[interval]
+    except KeyError as exc:
+        choices = ", ".join(NOTIFICATION_INTERVALS)
+        raise ValueError(
+            f"unsupported notification interval {interval!r}; "
+            f"choose one of: {choices}"
+        ) from exc
 
 
 def timestamp_text(value: datetime) -> str:
@@ -75,7 +99,8 @@ class CassandraStore:
             self.insert_notification_query = session.prepare(
                 "INSERT INTO notifications "
                 "(notification_day, notification_id, kind, message, "
-                "created_at) VALUES (?, ?, ?, ?, ?)"
+                f"created_at) VALUES (?, ?, ?, ?, ?) USING TTL "
+                f"{NOTIFICATION_TTL_SECONDS}"
             )
             self.list_notifications_query = session.prepare(
                 "SELECT notification_id, kind, message, created_at "
@@ -242,20 +267,57 @@ class ApiHandler(BaseHTTPRequestHandler):
         print(f"{self.address_string()} - {format % args}", file=sys.stderr)
 
 
+def publish_periodic_status_notification(store: CassandraStore) -> dict:
+    status = store.get_status()
+    if status is None:
+        message = "Periodic status update: Cassandra lite is running"
+    else:
+        message = f"Periodic status update: {status['status']}"
+        if status["message"]:
+            message += f" - {status['message']}"
+    return store.create_notification("status-update", message)
+
+
+def run_notification_scheduler(
+    store: CassandraStore, interval_seconds: int, stop_event: threading.Event
+) -> None:
+    while not stop_event.wait(interval_seconds):
+        try:
+            publish_periodic_status_notification(store)
+        except Exception as exc:
+            print(f"scheduled status notification failed: {exc}", file=sys.stderr)
+
+
 def main() -> None:
     host = os.environ.get("CASSANDRA_HOST", "127.0.0.1")
     cassandra_port = int(os.environ.get("CASSANDRA_PORT", "9042"))
     api_port = int(os.environ.get("API_PORT", "8080"))
+    interval, interval_seconds = parse_notification_interval(
+        os.environ.get("NOTIFICATION_INTERVAL")
+    )
     store = CassandraStore(host, cassandra_port)
     server = ThreadingHTTPServer(("0.0.0.0", api_port), ApiHandler)
     server.daemon_threads = True
     server.status_store = store
-    print(f"REST API listening on port {api_port}", flush=True)
+    stop_scheduler = threading.Event()
+    scheduler = threading.Thread(
+        target=run_notification_scheduler,
+        args=(store, interval_seconds, stop_scheduler),
+        daemon=True,
+    )
+    scheduler.start()
+    print(
+        f"REST API listening on port {api_port}; "
+        f"status notifications every {interval}",
+        flush=True,
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        stop_scheduler.set()
+        scheduler.join(timeout=2)
         server.server_close()
         store.close()
 

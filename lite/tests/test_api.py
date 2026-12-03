@@ -5,7 +5,11 @@ from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from api.app import ApiHandler
+from api.app import (
+    ApiHandler,
+    parse_notification_interval,
+    publish_periodic_status_notification,
+)
 
 
 class MemoryStore:
@@ -36,6 +40,49 @@ class MemoryStore:
 
     def list_notifications(self):
         return self.notifications
+
+
+class NotificationIntervalTests(unittest.TestCase):
+    def test_default_is_one_minute(self):
+        self.assertEqual(parse_notification_interval(None), ("1m", 60))
+
+    def test_supported_intervals(self):
+        for value, seconds in (
+            ("5s", 5),
+            ("10s", 10),
+            ("1m", 60),
+            ("2m", 120),
+            ("5m", 300),
+            ("10m", 600),
+            ("15m", 900),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(parse_notification_interval(value), (value, seconds))
+
+    def test_rejects_unsupported_interval(self):
+        with self.assertRaisesRegex(ValueError, "unsupported notification interval"):
+            parse_notification_interval("30s")
+
+    def test_periodic_notification_uses_current_status(self):
+        store = MemoryStore()
+        store.update_status("operational", "All systems ready")
+
+        notification = publish_periodic_status_notification(store)
+
+        self.assertEqual(notification["type"], "status-update")
+        self.assertEqual(
+            notification["message"],
+            "Periodic status update: operational - All systems ready",
+        )
+
+    def test_periodic_notification_works_without_a_saved_status(self):
+        notification = publish_periodic_status_notification(MemoryStore())
+
+        self.assertEqual(notification["type"], "status-update")
+        self.assertEqual(
+            notification["message"],
+            "Periodic status update: Cassandra lite is running",
+        )
 
 
 class ApiTests(unittest.TestCase):
